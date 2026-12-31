@@ -1,0 +1,31 @@
+[Unit]
+Description=TVNext English to Russian live captions
+After=network.target
+
+[Service]
+Type=simple
+User=tvnext-captions
+Group=tvnext-captions
+WorkingDirectory=/opt/tvnext-captions
+Environment=KEY_FILE=/etc/tvnext-captions/token
+Environment=HF_HUB_OFFLINE=1
+Environment=OPENBLAS_NUM_THREADS=1
+Environment=PYTHONDONTWRITEBYTECODE=1
+EnvironmentFile=/etc/tvnext-captions/settings
+ExecStart=/opt/tvnext-captions/venv/bin/python -m uvicorn server:app --host 0.0.0.0 --port 18443 --ssl-keyfile /etc/tvnext-captions/server.key --ssl-certfile /etc/tvnext-captions/server.crt --no-access-log --no-proxy-headers --limit-concurrency 10 --timeout-keep-alive 4
+Restart=on-failure
+RestartSec=10
+Nice=5
+CPUWeight=30
+MemoryMax=4G
+LimitCORE=0
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
